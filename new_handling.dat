@@ -1,0 +1,195 @@
+; Author: Mr.Master
+; Created 13/12/2026
+;
+; > COMMENTS <
+; ------------
+; TWEAK AT YOUR OWN RISK
+;
+; > UNITS <
+; ---------
+; vehicle identifier 14 characters max
+; dimensions in metres
+; mass in Kg
+; velocity in Km/h
+; acceleration/deceleration in ms-2
+; multipliers x1.0 is default
+; angles in degrees
+; Levels :- (L)ow, (M)edium, (H)igh
+; buoyancy = percent submerged (> 100% vehicle sinks)
+; engine type :- (P)etrol, (D)iesel, (E)lectric
+; engine drive :- (F)ront, (R)ear, (4)-wheel drive
+;
+; > FIELD DESCRIPTIONS <
+; ----------------------
+; (A) vehicle identifier			[14 characters max]
+; (B) fMass					
+; (C) fDragMult				
+; (D) nPercentSubmerged				[10 to 120]
+; (E) CentreOfMass.x				[-10.0 > x > 10.0]
+; (F) CentreOfMass.y				[-10.0 > x > 10.0]
+; (G) CentreOfMass.z				[-10.0 > x > 10.0]
+;
+; TRANSMISSION
+; (Tt)	m_nDriveBias				1.0 = front wheel drive, 0.0 = rear wheel drive
+; (Tg)	m_nDriveGears
+; (Tf)	m_fDriveForce
+; (Ti)	m_fDriveInertia
+; (Tv)	m_fV
+; (Tb)	m_fBrakeForce
+; (Tbb)	m_fBrakeBias
+; (Ts)	m_fSteeringLock
+;
+; WHEEL TRACTION
+; (Wc+) m_fTractionCurveMax				(formerly fTractionMult)
+; (Wc-) m_fTractionCurveMin				(formerly fTractionLoss)
+; (Wc-) m_fTractionCurveLateral			(shape of lateral traction curve (peak traction position in degrees)
+; (Wc|) m_fTractionCurveLongitudinal	(shape of longituduinal traction curve (peak traction position in degrees)
+; (Ws+) m_fTractionSpringDeltaMax		(max dist for traction spring)
+; (Wh) m_fTractionBias
+;
+; SUSPENSION
+; (Sf)	m_fSuspensionForce				(1 / (Force * NumWheels) = Lower limit for zero force at full extension
+; (Scd)	m_fSuspensionCompDamp
+; (Srd)	m_fSuspensionReboundDamp
+; (Su)	m_fSuspensionUpperLimit
+; (Sl)	m_fSuspensionLowerLimit
+; (Sr)	m_fSuspensionRaise
+; (Sb)	m_fSuspensionBias
+;
+; DAMAGE
+; (Dc)	m_fCollisionDamageMult
+; (Dw)	m_fWeaponDamageMult
+; (Dd)	m_fDeformationDamageMult
+; (De)	m_fEngineDamageMult
+;
+; MISC
+; (Ms)	m_fSeatOffsetDist
+; (Mv)	m_nMonetaryValue
+; (Mmf)	mFlags			(model flags - see below)
+; (Mhf) hFlags			(handling flags - see below)
+; (Ma)	m_nAnimGroup	(anim group type - see below below)
+;
+; MODEL FLAGS - written HEX for easier reading of flags
+;	1st digit	1: IS_VAN			2: IS_BUS			4: IS_LOW				8: IS_BIG
+;	2nd digit	1: ABS_STD			2: ABS_OPTION		4: ABS_ALT_STD			8: ABS_ALT_OPTION
+;	3rd digit	1: NO_DOORS			2: TANDEM_SEATS		4: SIT_IN_BOAT			8: N/A
+;	4th digit	1: NO_EXHAUST		2: DOUBLE_EXHAUST	4: NO1FPS_LOOK_BEHIND	8: CAN_ENTER_IF_NO_DOOR
+;	5th digit	1: AXLE_F_NOTILT	2: AXLE_F_SOLID		4: AXLE_F_MCPHERSON		8: AXLE_F_REVERSE
+;	6th digit	1: AXLE_R_NOTILT	2: AXLE_R_SOLID		4: AXLE_R_MCPHERSON		8: AXLE_R_REVERSE
+;	7th digit	1: IS_BIKE			2: IS_HELI			4: IS_PLANE				8: IS_BOAT
+;	8th digit	1: BOUNCE_PANELS	2: DOUBLE_RWHEELS	4: FORCE_GROUND_CLEARANCE	8: IS_HATCHBACK
+;
+; HANDLING FLAGS - written HEX for easier reading of flags
+;	1st digit	1: SMOOTH_COMPRESN	2: N/A				4: NPC_ANTI_ROLL		8: NPC_NEUTRAL_HANDL
+;	2nd digit	1: NO_HANDBRAKE		2: STEER_REARWHEELS 4: HB_REARWHEEL_STEER	8: ALT_STEER_OPT
+;	3rd digit	1: WHEEL_F_NARROW2	2: WHEEL_F_NARROW	4: WHEEL_F_WIDE			8: WHEEL_F_WIDE2
+;	4th digit	1: WHEEL_R_NARROW2	2: WHEEL_R_NARROW	4: WHEEL_R_WIDE			8: WHEEL_R_WIDE2
+;	5th digit	1: HYDRAULIC_GEOM 	2: HYDRAULIC_INST	4: HYDRAULIC_NONE		8: NOS_INST
+;	6th digit	1: OFFROAD_ABILITY	2: OFFROAD_ABILITY2	4: HALOGEN_LIGHTS		8: PROC_REARWHEEL_1ST
+;	7th digit	1: USE_MAXSP_LIMIT	2: LOW_RIDER		4: STREET_RACER
+;	8th digit	1: SWINGING_CHASSIS	2: OLD_PHYSICS
+;
+; > THE DATA <
+; name       mass    drag  boy  centreofmass  		transmission		 	brakes         steer	wheel-traction       	    	suspension									damage   			seat val     	mflags      hflags			anim
+; A          B       C     D    E   F    G    		Tt   Tg Tf	  Ti  Tv	Tb   Tbb  Thb  Ts    	Wc+  Wc-  Wc-  Ws+  Wbias		Sf   Scd  Srd  Su    Sl   Sr   Sb   		Dc  Dw  Dd  De		Ms   Mv			Mmf 		Mhf	 			Ma
+;
+#SWAT        2500.0  2.0   80	0.0 0.0 -0.3  		0.5  5  0.20  1.0 160.0	0.5  0.50 0.7  35.0		0.95 0.75 10.0 0.15 0.5  		1.5  1.3  1.0  0.20 -0.20 0.0  0.5  		1.0 1.0 0.8 1.5 	0.25 40000 		8			300000			2
+;																		 																																		
+;
+;------- bikes -------------------------------------
+; name       mass    drag  boy  centreofmass  		transmission		 	brakes         steer	wheel-traction       	    	suspension									damage   			seat val     	mflags      hflags			anim
+; A          B       C     D    E   F    G    		Tt   Tg Tf	  Ti  Tv	Tb   Tbb  Thb  Ts    	Wc+  Wc-  Wc-  Ws+  Wbias		Sf   Scd  Srd  Su    Sl   Sr   Sb   		Dc  Dw  Dd  De		Ms   Mv			Mmf 		Mhf	 			Ma
+;
+KTMRC390	210.0  9.0   85	0.0 0.0  -0.1 		0.0  6  0.25  1.0 270.0	0.6  0.85 0.5  35.0		1.55 1.30 14.0 0.13 0.48		4.0  2.5  2.5  0.20 -0.15 0.0  0.5  		0.5 1.0 0.8 1.5 	0.0  25000 		440800		1				0
+KAWASAKI_H2	210.0  9.0   85	0.0 0.0  -0.1 		0.0  6  0.25  1.0 270.0	0.6  0.85 0.5  35.0		1.55 1.30 14.0 0.13 0.48		4.0  2.5  2.5  0.20 -0.15 0.0  0.5  		0.5 1.0 0.8 1.5 	0.0  25000 		440800		1				0
+BMWR1100	250.0  4.0   85	0.0 0.0 -0.0		0.0  4  0.38  1.0 200.0	0.42 0.52 0.7  35.0		1.60 1.40 19.0 0.13 0.49		5.2  2.2  2.2  0.17 -0.15 -0.01  0.5  		0.5 1.0 0.8 1.5 	0.0  25090 		440800		1				0
+HONDACB750	250.0  7.0   85	0.0 0.0  0.0 		0.0  4  0.35  1.0 180.0	0.45 0.45 0.8  35.0		1.50 1.35 15.0 0.13 0.48		4.0  2.5  2.8  0.20 -0.15 0.0  0.40  		0.5 1.0 0.8 1.5 	0.0  20000 		440890		1				0
+R750BOB		250.0  10.0  85	0.0 0.0 -0.1		0.0  4  0.30  1.0 145.0	0.45 0.52 0.7  35.0		1.50 1.30 19.0 0.13 0.49		3.5  2.5  3.5  0.17 -0.15 0.0  0.5  		0.5 1.0 0.8 1.5 	0.0  25090 		440800		1				0
+YAMAHAR1C	250.0  7.0   85	0.0 0.0  0.0 		0.0  4  0.25  1.0 240.0	0.45 0.52 0.8  35.0		1.50 1.35 15.0 0.13 0.5		    3.0  2.5  2.8  0.20 -0.15 0.0  0.5  		0.5 1.0 0.8 1.5 	0.0  20000 		440890		1				0
+#PCj		200.0  11.0  85	0.0 0.0  -0.1 		0.0  5  0.25  1.0 215.0	0.6  0.80 0.5  35.0		1.50 1.25 15.0 0.13 0.48		5.0  3.0  3.0  0.20 -0.15 0.0  0.5  		0.5 1.0 0.8 1.5 	0.0  20000 		440800		1				0
+;							  	
+; '^' identifies this line as vehicle anim group data for reading
+;	A - group id  
+;	B - group folder for entering (will use anim from this folder if it exists)
+;	C - base group folder for entering (will use anim from this folder as default)
+;	D - group folder for jacking (will use anim from this folder if it exists)
+;	E - base group folder for jacking (will use anim from this folder as default)
+;	F - group folder for driving (will use anim from this folder if it existss)
+;	G - base group folder for driving (will use anim from this folder as default)
+;	H-L - times to start/stop z blend
+;	M-U - times to start/stop opening door
+;     V - special flags 
+;     1=dont close door after getting out, 
+;     2=don't close door after getting in,
+;     4=use kart drive anims
+;     8=use truck drive anims
+;     16=use hover drive anims
+;     32=run special locked door
+;     64=don't open door when getting in
+;	A		B			C			D			E			F			G			H		I		J		K				L		M			O		P		Q			R			S			T			U			V						
+;
+;	ID		Enter1					Jack1					Drive1							JumpOutTime		JkdOutTime		FallTime			OpenOutStop		CloseInStop				OpenInStop				CloseOutStop
+;						Enter2					Jack2					Drive2		GetInTime		GetOutTime						OpenOutStart		CloseInStart		OpenInStart				CloseOutStart		SpecialFlag
+^	0		std			std			std			std			std			std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.20		0.43		0
+^	1		low			std			low			std			low			std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.20		0.43		0
+^	2		truck		std			truck		std			truck		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.03		0.23		0.20		0.43		40
+^	3		bikestd		bikestd		bikestd		bikestd		bikestd		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	4		bikespt		bikestd		bikespt		bikestd		bikespt		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	5		bikevsp		bikestd		bikevsp		bikestd		bikevsp		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	6		bikehrl		bikestd		bikehrl		bikestd		bikehrl		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	7		bikedrt		bikestd		bikedrt		bikestd		bikedrt		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	8		bikewyf		bikestd		bikewyf		bikestd		bikewyf		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	9		bikebmx		bikestd		bikebmx		bikestd		bikebmx		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	10		bikemtb		bikestd		bikemtb		bikestd		bikemtb		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	11		bikechp		bikestd		bikechp		bikestd		bikechp		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	12		bikequd		bikestd		bikequd		bikestd		bikequd		bikestd		0.5		0.0		-0.5	-0.3			0.3		0.0			0.0		0.0		0.0			0.0			0.0			0.0			0.0			0
+^	13		van			std			van			std			van			std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.20		0.43		0
+^	14		rustler		std			rustler		std			rustler		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.23		1
+^	15		coach		std			coach		std			coach		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.20		0.43		2
+^	16		bus			std			bus			std			bus			std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.23		2
+^	17		dozer		std			dozer		std			dozer		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.23		8
+^	18		kart		std			kart		std			kart		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.23		4
+^	19		convrt		std			convrt		std			convrt		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.43		0
+^	20		mtruck		std			mtruck		std			mtruck		std			11.5	0.0		-0.8	-0.3			0.3		0.41		0.8		0.3		0.45		0.03		0.23		0.1			0.23		41
+^	21		train		std			train		std			train		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.23		66
+^	22		tall		std			tall		std			tall		std			-0.3	0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.20		0.43		0
+^	23		vortex		std			vortex		std			vortex		std			0.5 	0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.23		4
+^	24		tank		std			tank		std			tank		std			0.25	0.0		-0.75	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.23		1
+^	25		bfinj		std			bfinj		std			bfinj		std			0.25	0.0		-0.75	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.43		0
+^	26		shamal		std			shamal		std			shamal		std			0.25	0.0		-0.75	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.23		3
+^	27		harrier		std			harrier		std			harrier		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.1			0.23		1
+^	28		upright		std			upright		std			upright		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.20		0.43		8
+^	29		nevada		std			nevada		std			nevada		std			0.5		0.0		-0.5	-0.3			0.3		0.41		0.8		0.3		0.45		0.06		0.43		0.08		0.43		3
+;	0 standard car
+; 	1 low car
+; 	2 truck
+;	3 std bike
+;	4 sport bike
+;   5 vespa bike
+;   6 harley bike
+;   7 dirt bike
+;   8 wayfarer bike
+;   9 bmx bike
+;   10 mtb bike
+;   11 choppa bike
+;   12 quad bike
+;   13 van
+;   14 rustler
+;   15 coach
+;   16 bus
+;   17 dozer
+;   18 kart
+;   19 convertible
+;   20 mtruck
+;   21 train carriage
+;   22 std high
+;   23 hover
+;   24 tank
+;   25 bf inj
+;   26 lear
+;   27 harrier
+;   28 std but upright
+;   29 nevada
+;
+;
+;the end
