@@ -1,0 +1,78 @@
+#
+# see default.ide for id ranges
+#
+# flags:
+# 0x01 gets streamed out after 1 car is generated (for dumpsters, MrWoopy etc)
+# 0x02 Don't use. Used by code internally.
+#
+# isvan - vehicle has van style rear doors.
+#
+# DefDirtLevel:
+# describes default level of dirt on newly created cars:
+# 0.0  -> dirt range is <0.0; 1.0> (full range - default)
+# 0.5  -> dirt range is <0.5; 1.0>
+# 0.75 -> dirt range is <0.75;1.0>
+# etc.
+#
+#
+cars
+# Model name,   Txd name,	Type 		HandlingId	Game name, 	Anims		Anims2		Frq	MaxNum		Wheel Radius 		DefDirtLevel	lodMult
+#																	Front	Rear			Swankness		flags
+# cars have two extra fields wheelmodelId and wheel scale
+# planes have one extra field model id of low level of detail
+
+# Bikes
+ktmrc390,		ktmrc390,		bike,		KTMRC390,		NRG900,		VEH@BIKE_SPT,		NULL,	35,	999,		0.2414,	0.2299,		0,	5,	1.0	,0,	noboot
+kawasaki_h2,	kawasaki_h2,	bike,		KAWASAKI_H2,	NRG900,		VEH@BIKE_SPT,		NULL,	35,	999,		0.2414,	0.2299,		0,	5,	1.0	,0,	noboot+livery
+bmwr1100,		bmwr1100,		bike,		BMWR1100,		CHAVOS,	 	VEH@BIKE_SPT,		NULL,	30,	999,		0.2621,	0.2621,		0,	5,	1.0	,1, ext_strong	-	
+hondacb750,		hondacb750,		bike,		HONDACB750,		NRG900,	    VEH@BIKE_SPT,		NULL,	35,	999,		0.2414,	0.2299,		0,	5,	1.0	,0,	noboot+livery
+r750bob,		r750bob,		bike,		R750BOB,		ZOMB,	    VEH@BIKE_DIRT,		NULL,	100, 999,		0.2229,	0.2229,		0,	2,	1.0	,0,	+ext_strong+ext_requi
+yamahar1c,		yamahar1c,		bike,		YAMAHAR1C,		NRG900,	    VEH@BIKE_SPT,	  	NULL,	35,	999,		0.2414,	0.2299,		0,	5,	1.0	,0,	noboot+livery
+
+#
+
+end
+
+txdp
+
+vehshare_truck, vehshare
+mule, vehshare_truck
+yankee, vehshare_truck
+trash, vehshare_truck
+stockade, vehshare_truck
+subway_lo, vehshare_truck
+subway_hi, vehshare_truck
+steed, vehshare_truck
+speedo, vehshare_truck
+ripley, vehshare_truck
+pstockade, vehshare_truck
+pony, vehshare_truck
+phantom, vehshare_truck
+packer, vehshare_truck
+nstockade, vehshare_truck
+mrtasty, vehshare_truck
+flatbed, vehshare_truck
+firetruk, vehshare_truck
+burrito2, vehshare_truck
+burrito, vehshare_truck
+boxville, vehshare_truck
+biff, vehshare_truck
+benson, vehshare_truck
+airtug, vehshare_truck
+bus, vehshare_truck
+dinghy, vehshare_truck
+jetmax, vehshare_truck
+predator, vehshare_truck
+squalo, vehshare_truck
+tropic, vehshare_truck
+annihilator, vehshare_truck
+maverick, vehshare_truck
+polmav, vehshare_truck
+tourmav, vehshare_truck
+ambulance, vehshare_truck
+marquis, vehshare_truck
+tug, vehshare_truck
+tuga, vehshare_truck
+reefer, vehshare_truck
+
+end
